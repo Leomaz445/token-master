@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;}
+@keyframes cc-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes confetti{to{transform:translate(var(--x),110vh) rotate(var(--r));opacity:.12}}
+@keyframes cc-pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</helmet>
+<div style="{{ pageStyle }}">
+  <div style="max-width:760px;margin:0 auto;">
+
+    <sc-if value="{{ isWelcome }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px;padding:56px 12px 14px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;max-width:460px;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:27px;letter-spacing:-0.5px;line-height:1.3;">Token Master: Crack the AI Code</div>
+          <div style="color:oklch(0.74 0.02 265);font-size:14.5px;line-height:1.6;">Language models don&rsquo;t read words &ndash; they read mathematical patterns. Can you think like an algorithm and help the AI understand the text?</div>
+          <button onClick="{{ selectEnglish }}" style="{{ enBtnStyle }}" style-hover="filter:brightness(1.08)" style-active="transform:translateY(1px)">🌐 Play in English</button>
+        </div>
+
+        <div style="width:100%;max-width:460px;height:1px;background:oklch(0.32 0.02 270);"></div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;max-width:460px;direction:rtl;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+          <div style="font-weight:700;font-size:27px;letter-spacing:-0.3px;line-height:1.4;">Token Master: לפצח את קוד ה-AI</div>
+          <div style="color:oklch(0.74 0.02 265);font-size:14.5px;line-height:1.75;">מודלי שפה לא קוראים מילים &ndash; הם מעבדים טוקנים (תבניות טקסט). נסו לחשוב כמו האלגוריתם שמאחורי ChatGPT.</div>
+          <button onClick="{{ selectHebrew }}" style="{{ heBtnStyle }}" style-hover="filter:brightness(1.08)" style-active="transform:translateY(1px)">🇮🇱 שחק בעברית</button>
+        </div>
+
+        <div style="color:oklch(0.5 0.02 265);font-size:12.5px;margin-top:4px;">Built to visualize how Large Language Models (LLMs) process text.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isGame }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:27px;letter-spacing:-0.5px;">Token Master</div>
+          <div style="color:oklch(0.70 0.02 265);font-size:14px;margin-top:3px;">{{ headerSubtitle }}</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div onClick="{{ backToMenu }}" style="cursor:pointer;background:oklch(0.26 0.02 270);border:1px solid oklch(0.34 0.02 270);border-radius:12px;padding:7px 12px;display:flex;align-items:center;justify-content:center;font-size:18px;" style-hover="border-color:oklch(0.55 0.02 270)" title="Change language">{{ langFlag }}</div>
+          <div style="background:oklch(0.26 0.02 270);border:1px solid oklch(0.34 0.02 270);border-radius:12px;padding:7px 14px;text-align:center;min-width:74px;">
+            <div style="font-size:10px;letter-spacing:1.5px;color:oklch(0.66 0.02 265);font-weight:600;">{{ scoreLabel }}</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:19px;margin-top:2px;">{{ score }}</div>
+          </div>
+          <div style="background:oklch(0.26 0.02 270);border:1px solid oklch(0.34 0.02 270);border-radius:12px;padding:7px 14px;text-align:center;min-width:74px;">
+            <div style="font-size:10px;letter-spacing:1.5px;color:oklch(0.66 0.02 265);font-weight:600;">{{ streakLabel }}</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:19px;margin-top:2px;color:{{ streakColor }};">{{ streak }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;margin:24px 0 22px;">
+        <sc-for list="{{ mapNodes }}" as="node" hint-placeholder-count="5">
+          <div onClick="{{ node.onClick }}" style="{{ node.style }}" style-hover="filter:brightness(1.12)">{{ node.label }}</div>
+        </sc-for>
+      </div>
+
+      <div style="background:oklch(0.235 0.02 270);border:1px solid oklch(0.33 0.02 270);border-radius:18px;padding:22px;box-shadow:0 18px 40px -24px rgba(0,0,0,0.7);">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div style="{{ levelTitleStyle }}">{{ levelTitle }}</div>
+          <div style="color:oklch(0.74 0.02 265);font-size:14.5px;line-height:1.5;">{{ levelHint }}</div>
+        </div>
+
+        <div style="background:oklch(0.15 0.018 272);border:1px solid oklch(0.27 0.02 270);border-radius:14px;padding:26px 14px;margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:20px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.3px;color:oklch(0.6 0.02 265);text-align:center;">{{ instructionPre }}<b style="color:oklch(0.78 0.02 265)">{{ instructionBold }}</b>{{ instructionPost }}</div>
+          <div style="max-width:100%;overflow-x:auto;padding:6px 2px;">
+            <div style="{{ rowStyle }}">
+              <sc-for list="{{ row }}" as="cell" hint-placeholder-count="8">
+                <sc-if value="{{ cell.isLetter }}" hint-placeholder-val="{{ true }}">
+                  <span style="{{ cell.style }}">{{ cell.char }}</span>
+                </sc-if>
+                <sc-if value="{{ cell.isGap }}" hint-placeholder-val="{{ true }}">
+                  <span onClick="{{ cell.onClick }}" style="{{ cell.style }}" style-hover="background:oklch(0.66 0.17 275 / 0.55)">
+                    <span style="{{ cell.markStyle }}"></span>
+                  </span>
+                </sc-if>
+              </sc-for>
+            </div>
+          </div>
+          <sc-if value="{{ showTokenPreview }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:9px;">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.5px;color:oklch(0.58 0.02 265);">{{ tokensLabel }} &middot; {{ tokenCount }}</div>
+              <div style="{{ tokenRowStyle }}">
+                <sc-for list="{{ tokenChips }}" as="chip" hint-placeholder-count="2">
+                  <span style="{{ chip.style }}"><span>{{ chip.text }}</span><span style="{{ chip.statusStyle }}">{{ chip.status }}</span></span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;align-items:center;margin-top:20px;">
+          <button onClick="{{ resetSplits }}" style="background:transparent;border:1px solid oklch(0.4 0.02 270);color:oklch(0.74 0.02 265);font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:14px;padding:13px 18px;border-radius:11px;cursor:pointer;" style-hover="border-color:oklch(0.55 0.02 270);color:oklch(0.9 0.02 265)">{{ resetBtnLabel }}</button>
+          <button onClick="{{ runSearch }}" style="{{ runBtnStyle }}" style-hover="filter:brightness(1.08)" style-active="transform:translateY(1px)">{{ runBtnLabel }}</button>
+        </div>
+      </div>
+
+      <div style="text-align:center;color:oklch(0.55 0.02 265);font-size:12.5px;margin-top:22px;">{{ footerNote }}</div>
+    </sc-if>
+
+  </div>
+
+  <div ref="{{ confettiRef }}" style="position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60;"></div>
+
+  <sc-if value="{{ modalSuccess }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:oklch(0.12 0.02 270 / 0.7);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:80;">
+      <div style="background:oklch(0.235 0.02 270);border:1px solid oklch(0.36 0.02 270);border-radius:20px;padding:28px;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,0.8);animation:cc-pop 0.32s cubic-bezier(.2,.8,.3,1.1);">
+        <div style="width:62px;height:62px;border-radius:50%;background:oklch(0.74 0.15 155 / 0.16);border:1px solid oklch(0.6 0.14 155);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:30px;color:oklch(0.82 0.16 155);font-family:'IBM Plex Mono',monospace;">&check;</div>
+        <div style="{{ successTitleStyle }}">{{ successTitle }}</div>
+        <sc-if value="{{ showPoints }}" hint-placeholder-val="{{ false }}">
+          <div style="display:inline-block;margin-top:10px;background:oklch(0.74 0.15 155 / 0.16);color:oklch(0.84 0.15 155);font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:14px;padding:5px 12px;border-radius:20px;">+{{ earned }}{{ ptsSuffix }}</div>
+        </sc-if>
+        <div style="{{ factBoxStyle }}">
+          <sc-if value="{{ showFactHeading }}" hint-placeholder-val="{{ true }}">
+            <div style="{{ didYouKnowLabelStyle }}">{{ didYouKnowLabel }}</div>
+            <div style="{{ factTitleStyle }}">{{ factTitle }}</div>
+          </sc-if>
+          <div style="color:oklch(0.76 0.02 265);font-size:13.5px;line-height:1.55;margin-top:6px;">{{ factBody }}</div>
+        </div>
+        <button onClick="{{ nextLevel }}" style="{{ modalBtnStyle }}" style-hover="filter:brightness(1.08)">{{ nextLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ modalFail }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:oklch(0.12 0.02 270 / 0.7);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:80;">
+      <div style="background:oklch(0.235 0.02 270);border:1px solid oklch(0.36 0.02 270);border-radius:20px;padding:28px;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,0.8);animation:cc-pop 0.32s cubic-bezier(.2,.8,.3,1.1);">
+        <div style="width:62px;height:62px;border-radius:50%;background:oklch(0.68 0.18 25 / 0.16);border:1px solid oklch(0.6 0.17 25);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:28px;color:oklch(0.78 0.18 25);font-family:'IBM Plex Mono',monospace;">&times;</div>
+        <div style="{{ outOfVocabTitleStyle }}">{{ outOfVocabTitle }}</div>
+        <div style="color:oklch(0.76 0.02 265);font-size:14.5px;line-height:1.55;margin-top:12px;">{{ failPre }}<span style="font-family:'IBM Plex Mono',monospace;color:oklch(0.82 0.13 25);font-weight:700;">&ldquo;{{ failBad }}&rdquo;</span>{{ failPost }}</div>
+        <button onClick="{{ tryAgain }}" style="{{ modalBtnStyle }}" style-hover="filter:brightness(1.08)">{{ tryAgainLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ modalComplete }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:oklch(0.12 0.02 270 / 0.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:80;">
+      <div style="background:oklch(0.235 0.02 270);border:1px solid oklch(0.36 0.02 270);border-radius:20px;padding:32px 28px;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,0.8);animation:cc-pop 0.32s cubic-bezier(.2,.8,.3,1.1);">
+        <div style="width:66px;height:66px;border-radius:50%;background:{{ accentSoft }};border:1px solid {{ accent }};display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:30px;color:{{ accentBright }};">&starf;</div>
+        <div style="{{ crackedTitleStyle }}">{{ crackedTitle }}</div>
+        <div style="color:oklch(0.76 0.02 265);font-size:14px;line-height:1.55;margin-top:10px;">{{ crackedBody }}</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:34px;margin-top:18px;color:{{ accentBright }};">{{ score }}<span style="font-size:15px;color:oklch(0.6 0.02 265);">{{ ptsSuffix }}</span></div>
+        <button onClick="{{ playAgain }}" style="{{ modalBtnStyle }}" style-hover="filter:brightness(1.08)">{{ playAgainLabel }}</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accentHue&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:284,&quot;min&quot;:200,&quot;max&quot;:345,&quot;step&quot;:1,&quot;unit&quot;:&quot;°&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Style&quot;},&quot;confetti&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Style&quot;},&quot;showTokenPreview&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Gameplay&quot;}}">
+class Component extends DCLogic {
+  confettiRef = React.createRef();
+
+  levelsEn = [
+    { title: "Level 1 · Subwords", hint: "This word is two tokens hiding as one. Cut it where it makes sense.", string: "playing", vocab: ["play", "ing"],
+      success: "Nice — you found the subwords!",
+      factTitle: "Words are made of pieces", factBody: "Models don't store every word. 'playing' lives as 'play' + 'ing', so one small vocabulary can cover millions of word forms." },
+    { title: "Level 2 · Missing space", hint: "Someone forgot the spacebar. Break it back into two words.", string: "whattime", vocab: ["what", "time"],
+      success: "Re-segmented! Spaces optional.",
+      factTitle: "Spacing isn't sacred", factBody: "Even with the space missing, a model can re-segment 'whattime' into 'what' + 'time' and still understand exactly what you meant." },
+    { title: "Level 3 · The typo", hint: "A typo crept in. Find the strong base token and isolate the junk.", string: "Hamburgr", vocab: ["Hamburg", "r"],
+      success: "The AI recognized the root word!",
+      factTitle: "Why typos barely matter", factBody: "The model recognized the strong base token 'Hamburg' and practically ignored the meaningless leftover 'r'. That's why it reads right through your typos." },
+    { title: "Level 4 · Compound", hint: "Two big ideas smashed together. Pull them apart.", string: "machinelearning", vocab: ["machine", "learning"],
+      success: "Compound cracked!",
+      factTitle: "New combos, known pieces", factBody: "Long compounds split into familiar tokens: 'machinelearning' → 'machine' + 'learning'. This is how models stay flexible with words they've never seen glued together." },
+    { title: "Level 5 · Affixes", hint: "Three tokens hide here: a prefix, a root, and a suffix.", string: "unbelievable", vocab: ["un", "believ", "able"],
+      success: "Prefix + root + suffix — masterful.",
+      factTitle: "Prefixes and suffixes are tokens too", factBody: "'un' + 'believ' + 'able'. Splitting affixes from roots lets a model handle words it has literally never seen as a whole." },
+  ];
+
+  levelsHe = [
+    { title: "Level 1: Subwords / Prefixes", hint: "שתי תחיליות מודבקות כאן לשורש המילה. חתכו בשתי נקודות כדי לבודד אותן.", string: "מהאינטרנט", vocab: ["מ", "ה", "אינטרנט"],
+      success: "מעולה — שתי התחיליות התקלפו בול!",
+      factTitle: "", factBody: "הידעת? מודלי שפה מפרקים תחיליות ומילות יחס משורש המילה. כך המודל שומר על משמעות הליבה של \"אינטרנט\" בנפרד מההקשר הדקדוקי." },
+    { title: "Level 2: Missing Space", hint: "מישהו שכח את הרווח. פצלו את זה בחזרה לשתי מילים.", string: "איזהיופי", vocab: ["איזה", "יופי"],
+      success: "פוצל מחדש! רווח הוא בגדר המלצה.",
+      factTitle: "", factBody: "הידעת? גם ללא רווח, האלגוריתם מזהה את תבניות המשמעות המוכרות לו ביותר (\"איזה\" ו-\"יופי\") ומחבר ביניהן בצורה סמנטית." },
+    { title: "Level 3: The Typo", hint: "התגנבה אות מיותרת. בודדו את המילה האמיתית מהשגיאה.", string: "המבורגרר", vocab: ["המבורגר", "ר"],
+      success: "המודל ראה ישר דרך השגיאה!",
+      factTitle: "", factBody: "הידעת? זהו כוחה של הטוקניזציה. המודל מזהה את הטוקן החזק והנפוץ \"המבורגר\", ומבודד את שגיאת הכתיב (\"ר\") כרעש זניח." },
+    { title: "Level 4: Compound Word", hint: "שני מושגים גדולים שהתמזגו יחד. פרקו את המילה המורכבת.", string: "בינהמלאכותית", vocab: ["בינה", "מלאכותית"],
+      success: "המילה המורכבת פוצחה!",
+      factTitle: "", factBody: "הידעת? מונחים מורכבים מיוצגים לרוב כטוקנים נפרדים. המודל לומד את הקשר הסטטיסטי ביניהם כדי להבין את המושג המלא ברמת האחזור (Retrieval)." },
+    { title: "Level 5: Full Hebrew Morphology (The Final Boss)", hint: "ארבע שכבות מתחבאות במילה אחת — מצאו כל תפר.", string: "וכשהתחברנו", vocab: ["ו", "כש", "התחבר", "נו"],
+      success: "כל ארבע השכבות פורקו — מאסטר אמיתי!",
+      factTitle: "", factBody: "הידעת? עברית היא אחת השפות המורכבות ביותר לטוקניזציה. מילה בודדת יכולה להכיל מילת חיבור, יחס, פועל וגוף במקביל!" },
+  ];
+
+  tones = [
+    { bg: "oklch(0.86 0.11 275)", fg: "oklch(0.30 0.07 275)" },
+    { bg: "oklch(0.87 0.11 200)", fg: "oklch(0.30 0.06 200)" },
+    { bg: "oklch(0.88 0.13 150)", fg: "oklch(0.32 0.07 150)" },
+    { bg: "oklch(0.90 0.12 80)",  fg: "oklch(0.36 0.07 80)" },
+    { bg: "oklch(0.85 0.11 330)", fg: "oklch(0.32 0.07 330)" },
+  ];
+
+  state = { screen: "welcome", lang: "en", levelIndex: 0, splitSet: [], completed: [false, false, false, false, false], score: 0, streak: 0, failedThisLevel: false, flagged: [], shake: false, modal: null, ran: false };
+
+  levelSet() { return this.state.lang === "he" ? this.levelsHe : this.levelsEn; }
+  currentLevel() { return this.levelSet()[this.state.levelIndex]; }
+  completedCount() { return this.state.completed.filter(Boolean).length; }
+
+  computeTokens() {
+    const s = this.currentLevel().string;
+    const b = new Set(this.state.splitSet);
+    const out = []; let cur = "";
+    for (let i = 0; i < s.length; i++) {
+      if (i > 0 && b.has(i)) { out.push(cur); cur = ""; }
+      cur += s[i];
+    }
+    out.push(cur);
+    return out;
+  }
+
+  startGame(lang) {
+    this.setState({
+      screen: "game", lang, levelIndex: 0, splitSet: [],
+      completed: [false, false, false, false, false], score: 0, streak: 0,
+      failedThisLevel: false, flagged: [], shake: false, modal: null, ran: false,
+    });
+  }
+
+  backToMenu() {
+    if (this.state.modal) return;
+    this.setState({ screen: "welcome", modal: null });
+  }
+
+  toggleSplit(g) {
+    if (this.state.modal) return;
+    const set = new Set(this.state.splitSet);
+    if (set.has(g)) set.delete(g); else set.add(g);
+    this.setState({ splitSet: [...set], flagged: [], ran: false });
+  }
+
+  resetSplits() {
+    if (this.state.modal) return;
+    this.setState({ splitSet: [], flagged: [], ran: false });
+  }
+
+  runSearch() {
+    if (this.state.modal) return;
+    const tokens = this.computeTokens();
+    const vocab = this.currentLevel().vocab;
+    const flagged = []; let firstBad = -1;
+    tokens.forEach((t, i) => { if (!vocab.includes(t)) { flagged.push(i); if (firstBad < 0) firstBad = i; } });
+    if (flagged.length === 0) this.win();
+    else this.lose(tokens[firstBad], flagged);
+  }
+
+  win() {
+    const idx = this.state.levelIndex;
+    const already = this.state.completed[idx];
+    const earned = already ? 0 : (100 + this.state.streak * 25);
+    const completed = [...this.state.completed]; completed[idx] = true;
+    this.setState({
+      completed, score: this.state.score + earned, streak: this.state.streak + 1,
+      flagged: [], ran: true,
+      modal: { type: "success", earned, isLast: idx === this.levelSet().length - 1 },
+    });
+    if (this.props.confetti ?? true) setTimeout(() => this.launchConfetti(), 60);
+  }
+
+  lose(badTok, flagged) {
+    this.setState({ flagged, streak: 0, failedThisLevel: true, shake: true, ran: true });
+    setTimeout(() => { this.setState({ shake: false, modal: { type: "fail", bad: badTok } }); }, 480);
+  }
+
+  tryAgain() { this.setState({ modal: null }); }
+
+  nextLevel() {
+    const idx = this.state.levelIndex;
+    if (idx >= this.levelSet().length - 1) { this.setState({ modal: { type: "complete" } }); return; }
+    this.setState({ levelIndex: idx + 1, splitSet: [], flagged: [], failedThisLevel: false, ran: false, modal: null, shake: false });
+  }
+
+  goLevel(i) {
+    if (i > this.completedCount()) return;
+    this.setState({ levelIndex: i, splitSet: [], flagged: [], failedThisLevel: false, ran: false, modal: null, shake: false });
+  }
+
+  playAgain() {
+    this.setState({ levelIndex: 0, splitSet: [], completed: [false, false, false, false, false], score: 0, streak: 0, failedThisLevel: false, flagged: [], shake: false, modal: null, ran: false });
+  }
+
+  launchConfetti() {
+    const layer = this.confettiRef.current;
+    if (!layer) return;
+    const colors = ["#a5b4fc", "#67e8f9", "#86efac", "#fcd34d", "#f9a8d4", "#fda4af"];
+    for (let i = 0; i < 110; i++) {
+      const p = document.createElement("div");
+      const size = 6 + Math.random() * 8;
+      p.style.cssText = "position:absolute;top:-24px;left:" + (Math.random() * 100) + "%;width:" + size + "px;height:" + (size * 1.4) + "px;background:" + colors[i % colors.length] + ";border-radius:2px;opacity:.95;--x:" + ((Math.random() * 2 - 1) * 240) + "px;--r:" + (Math.random() * 720 - 360) + "deg;animation:confetti " + (1.8 + Math.random() * 1.4) + "s cubic-bezier(.2,.6,.4,1) " + (Math.random() * 0.3) + "s forwards;";
+      layer.appendChild(p);
+    }
+    setTimeout(() => { if (this.confettiRef.current) this.confettiRef.current.innerHTML = ""; }, 3500);
+  }
+
+  renderVals() {
+    const aHue = this.props.accentHue ?? 275;
+    const accent = "oklch(0.66 0.17 " + aHue + ")";
+    const accentBright = "oklch(0.74 0.17 " + aHue + ")";
+    const accentSoft = "oklch(0.66 0.17 " + aHue + " / 0.16)";
+    const accent2Hue = (aHue + 90) % 360;
+    const accent2 = "oklch(0.66 0.17 " + accent2Hue + ")";
+    const showTokenPreview = this.props.showTokenPreview ?? true;
+    const isWelcome = this.state.screen === "welcome";
+    const isGame = this.state.screen === "game";
+    const isHe = this.state.lang === "he";
+
+    const heFont = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    const headFont = isHe ? heFont : "'Space Grotesk', sans-serif";
+
+    const EN = {
+      headerSubtitle: "Crack how AI reads your words — one token at a time.",
+      scoreLabel: "SCORE", streakLabel: "STREAK",
+      instructionPre: "click between letters to ", instructionBold: "cut", instructionPost: " · click a cut to undo",
+      tokensLabel: "TOKENS",
+      resetBtn: "Reset", runBtn: "Run AI Search",
+      footerNote: "A 60-second lesson in how language models actually read text.",
+      didYouKnow: "DID YOU KNOW", ptsSuffix: " pts",
+      nextLevelBtn: "Next Level", finishGameBtn: "Finish Game",
+      outOfVocabTitle: "Out of Vocabulary",
+      failPre: "Search failed — the token ", failPost: " isn’t in the model’s dictionary. Re-cut the word so every chunk is a real token.",
+      tryAgainBtn: "Try Again",
+      crackedTitle: "You cracked the code!",
+      crackedBody: "All five levels solved. You now know how AI turns messy, typo-ridden text into tokens it understands.",
+      playAgainBtn: "Restart Game",
+    };
+    const HE = {
+      headerSubtitle: "פצחו איך ה-AI קורא את המילים שלכם — טוקן אחד בכל פעם.",
+      scoreLabel: "ניקוד", streakLabel: "רצף",
+      instructionPre: "לחצו בין אותיות כדי ", instructionBold: "לחתוך", instructionPost: " · לחצו על חיתוך כדי לבטל",
+      tokensLabel: "טוקנים",
+      resetBtn: "איפוס", runBtn: "הרץ חיפוש AI",
+      footerNote: "שיעור של 60 שניות על איך מודלי שפה קוראים טקסט בפועל.",
+      didYouKnow: "האם ידעת?", ptsSuffix: " נק׳",
+      nextLevelBtn: "השלב הבא", finishGameBtn: "סיום המשחק",
+      outOfVocabTitle: "מחוץ לאוצר המילים",
+      failPre: "החיפוש נכשל — הטוקן ", failPost: " לא נמצא במילון של המודל. חתכו מחדש כך שכל חלק יהיה טוקן אמיתי.",
+      tryAgainBtn: "נסו שוב",
+      crackedTitle: "פיצחתם את הקוד!",
+      crackedBody: "פתרתם את כל חמשת השלבים. עכשיו אתם יודעים איך AI הופך טקסט מבולגן ומלא שגיאות לטוקנים שהוא מבין.",
+      playAgainBtn: "התחילו מחדש",
+    };
+    const t = isHe ? HE : EN;
+
+    const pageStyle = {
+      minHeight: "100vh", background: "oklch(0.185 0.022 272)", color: "oklch(0.96 0.01 260)",
+      fontFamily: isHe ? heFont : "'IBM Plex Sans', sans-serif",
+      padding: "26px 18px 64px", direction: isHe ? "rtl" : "ltr",
+    };
+
+    const lvl = this.currentLevel();
+    const s = lvl.string, n = s.length;
+    const b = new Set(this.state.splitSet);
+    const ran = this.state.ran;
+    const flaggedSet = new Set(this.state.flagged);
+    const toneFor = (ti) => this.tones[ti % this.tones.length];
+
+    const letterTok = []; let tid = 0;
+    for (let i = 0; i < n; i++) { if (i > 0 && b.has(i)) tid++; letterTok[i] = tid; }
+
+    const row = [];
+    for (let i = 0; i < n; i++) {
+      const ti = letterTok[i];
+      const flagged = flaggedSet.has(ti) && ran;
+      const tone = toneFor(ti);
+      const bg = flagged ? "oklch(0.80 0.13 25)" : tone.bg;
+      const fg = flagged ? "oklch(0.26 0.05 25)" : tone.fg;
+      const isFirst = i === 0 || b.has(i);
+      const isLast = i === n - 1 || b.has(i + 1);
+      row.push({ isLetter: true, isGap: false, char: s[i], key: "L" + i, style: {
+        display: "inline-flex", alignItems: "center", justifyContent: "center",
+        padding: "12px 3px", minWidth: "0.52em", background: bg, color: fg,
+        fontWeight: 700, fontFamily: "'IBM Plex Mono', monospace",
+        borderStartStartRadius: isFirst ? "10px" : "0", borderEndStartRadius: isFirst ? "10px" : "0",
+        borderStartEndRadius: isLast ? "10px" : "0", borderEndEndRadius: isLast ? "10px" : "0",
+        boxShadow: flagged ? "inset 0 0 0 2px oklch(0.62 0.2 25)" : "none",
+        transition: "background .18s, border-radius .18s, color .18s",
+      }});
+      if (i < n - 1) {
+        const g = i + 1;
+        const active = b.has(g);
+        const leftFlag = flaggedSet.has(letterTok[i]) && ran;
+        const leftTone = toneFor(letterTok[i]);
+        const gapBg = active ? "transparent" : (leftFlag ? "oklch(0.80 0.13 25)" : leftTone.bg);
+        row.push({ isLetter: false, isGap: true, char: "", key: "G" + g,
+          onClick: () => this.toggleSplit(g),
+          style: { alignSelf: "stretch", width: active ? "20px" : "9px", display: "inline-flex",
+            alignItems: "center", justifyContent: "center", cursor: "pointer",
+            background: gapBg, transition: "width .18s, background .18s" },
+          markStyle: active
+            ? { width: "3px", height: "58%", borderRadius: "3px", background: accent, boxShadow: "0 0 10px " + accent }
+            : { width: "0", height: "0" },
+        });
+      }
+    }
+
+    const tokens = this.computeTokens();
+    const tokenChips = tokens.map((tk, i) => {
+      const bad = flaggedSet.has(i) && ran;
+      const good = ran && !bad;
+      return { key: "TC" + i, text: '"' + tk + '"', status: ran ? (bad ? "✕" : "✓") : "",
+        style: { display: "inline-flex", alignItems: "center", gap: "6px",
+          fontFamily: "'IBM Plex Mono', monospace", fontSize: "13px", padding: "5px 10px", borderRadius: "8px",
+          background: bad ? "oklch(0.80 0.13 25 / 0.16)" : (good ? "oklch(0.72 0.15 155 / 0.12)" : "transparent"),
+          border: "1px solid " + (bad ? "oklch(0.6 0.18 25)" : (good ? "oklch(0.62 0.15 155)" : "oklch(0.4 0.02 270)")),
+          color: bad ? "oklch(0.84 0.13 25)" : (good ? "oklch(0.84 0.13 155)" : "oklch(0.82 0.02 265)") },
+        statusStyle: { fontWeight: 700, color: bad ? "oklch(0.82 0.16 25)" : "oklch(0.82 0.15 155)" },
+      };
+    });
+
+    const cc = this.completedCount();
+    const mapNodes = this.levelSet().map((L, i) => {
+      const done = this.state.completed[i];
+      const current = i === this.state.levelIndex;
+      const locked = i > cc;
+      let bg = "transparent", color = "oklch(0.62 0.02 265)", border = "1px solid oklch(0.34 0.02 270)";
+      if (done) { bg = accent; color = "white"; border = "1px solid " + accent; }
+      if (current) { border = "2px solid " + accentBright; color = done ? "white" : "oklch(0.92 0.02 270)"; bg = done ? accent : "oklch(0.30 0.04 275)"; }
+      if (locked) { color = "oklch(0.45 0.02 270)"; border = "1px solid oklch(0.30 0.02 270)"; bg = "transparent"; }
+      return { key: "M" + i, label: done ? "✓" : String(i + 1),
+        onClick: locked ? (() => {}) : (() => this.goLevel(i)),
+        style: { width: "40px", height: "40px", borderRadius: "50%", display: "inline-flex",
+          alignItems: "center", justifyContent: "center", fontFamily: "'IBM Plex Mono', monospace",
+          fontWeight: 700, fontSize: "15px", background: bg, color, border,
+          cursor: locked ? "default" : "pointer", opacity: locked ? 0.6 : 1, transition: "all .2s" } };
+    });
+
+    const runBtnStyle = { background: accent, color: "white", border: "none",
+      fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 700, fontSize: "15px",
+      padding: "13px 26px", borderRadius: "11px", cursor: "pointer", boxShadow: "0 10px 24px -10px " + accent };
+    const modalBtnStyle = Object.assign({}, runBtnStyle, { width: "100%", marginTop: "20px", boxShadow: "none" });
+
+    const enBtnStyle = { background: accent, color: "white", border: "none",
+      fontFamily: "'IBM Plex Sans', sans-serif", fontWeight: 700, fontSize: "15.5px",
+      padding: "16px 20px", borderRadius: "13px", cursor: "pointer", boxShadow: "0 10px 24px -10px " + accent };
+    const heBtnStyle = { background: accent2, color: "white", border: "none",
+      fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", fontWeight: 700, fontSize: "15.5px",
+      padding: "16px 20px", borderRadius: "13px", cursor: "pointer", boxShadow: "0 10px 24px -10px " + accent2 };
+
+    const levelTitleStyle = { fontFamily: headFont, fontWeight: 700, fontSize: "17px", color: accent };
+    const successTitleStyle = { fontFamily: headFont, fontWeight: 700, fontSize: "21px" };
+    const outOfVocabTitleStyle = { fontFamily: headFont, fontWeight: 700, fontSize: "21px" };
+    const crackedTitleStyle = { fontFamily: headFont, fontWeight: 700, fontSize: "23px" };
+    const factTitleStyle = { fontFamily: headFont, fontWeight: 600, fontSize: "15px", marginTop: "6px" };
+    const didYouKnowLabelStyle = { fontSize: "10px", letterSpacing: "2px", color: accent, fontWeight: 700, fontFamily: isHe ? heFont : "'IBM Plex Mono', monospace" };
+    const factBoxStyle = { background: "oklch(0.16 0.018 272)", border: "1px solid oklch(0.3 0.02 270)", borderRadius: "13px", padding: "15px 16px", marginTop: "18px", textAlign: isHe ? "right" : "left" };
+
+    const m = this.state.modal;
+
+    return {
+      isWelcome, isGame, pageStyle,
+      selectEnglish: () => this.startGame("en"),
+      selectHebrew: () => this.startGame("he"),
+      enBtnStyle, heBtnStyle,
+      backToMenu: () => this.backToMenu(),
+      langFlag: isHe ? "🇮🇱" : "🌐",
+      score: this.state.score, streak: this.state.streak,
+      streakColor: this.state.streak > 0 ? accentBright : "oklch(0.5 0.02 265)",
+      scoreLabel: t.scoreLabel, streakLabel: t.streakLabel, headerSubtitle: t.headerSubtitle,
+      accent, accentBright, accentSoft,
+      mapNodes,
+      levelTitle: lvl.title, levelHint: lvl.hint, levelTitleStyle,
+      instructionPre: t.instructionPre, instructionBold: t.instructionBold, instructionPost: t.instructionPost,
+      tokensLabel: t.tokensLabel, resetBtnLabel: t.resetBtn, runBtnLabel: t.runBtn, footerNote: t.footerNote,
+      rowStyle: Object.assign(
+        { display: "flex", alignItems: "stretch", justifyContent: "center", flexWrap: "nowrap", fontSize: "clamp(22px,5.4vw,40px)", direction: isHe ? "rtl" : "ltr" },
+        this.state.shake ? { animation: "cc-shake 0.46s ease" } : {}),
+      tokenRowStyle: { display: "flex", gap: "7px", flexWrap: "wrap", justifyContent: "center", direction: isHe ? "rtl" : "ltr" },
+      row, tokenChips, tokenCount: tokens.length, showTokenPreview,
+      runBtnStyle, modalBtnStyle,
+      resetSplits: () => this.resetSplits(),
+      runSearch: () => this.runSearch(),
+      nextLevel: () => this.nextLevel(),
+      tryAgain: () => this.tryAgain(),
+      playAgain: () => this.playAgain(),
+      confettiRef: this.confettiRef,
+      modalSuccess: !!m && m.type === "success",
+      modalFail: !!m && m.type === "fail",
+      modalComplete: !!m && m.type === "complete",
+      successTitle: lvl.success, successTitleStyle,
+      factTitle: lvl.factTitle, factTitleStyle, factBody: lvl.factBody, factBoxStyle,
+      didYouKnowLabel: t.didYouKnow, didYouKnowLabelStyle, showFactHeading: !!lvl.factTitle,
+      earned: m ? m.earned : 0, showPoints: !!m && m.type === "success" && m.earned > 0, ptsSuffix: t.ptsSuffix,
+      nextLabel: (m && m.isLast) ? t.finishGameBtn : t.nextLevelBtn,
+      failBad: m ? m.bad : "", failPre: t.failPre, failPost: t.failPost,
+      outOfVocabTitle: t.outOfVocabTitle, outOfVocabTitleStyle, tryAgainLabel: t.tryAgainBtn,
+      crackedTitle: t.crackedTitle, crackedTitleStyle, crackedBody: t.crackedBody, playAgainLabel: t.playAgainBtn,
+    };
+  }
+}
+</script>
+</body>
+</html>
